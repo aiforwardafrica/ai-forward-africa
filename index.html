@@ -1,59 +1,280 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>AI Forward Africa</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Forward Africa | Learn AI</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 *{box-sizing:border-box}
-body{margin:0;font-family:Arial,sans-serif;background:#071426;color:white}
-header{padding:22px 7%;display:flex;justify-content:space-between;align-items:center;background:#0c2039}
-.logo{font-size:22px;font-weight:bold;color:#35d6c4}
-nav a{color:white;text-decoration:none;margin-left:18px}
-.hero{text-align:center;padding:100px 20px}
-.hero h1{font-size:45px}
-.hero span{color:#35d6c4}
-.hero p{font-size:18px;line-height:1.7;color:#c4d2e2}
-.btn{display:inline-block;background:#35d6c4;color:#071426;padding:14px 25px;border-radius:7px;text-decoration:none;font-weight:bold;margin-top:15px}
-section{padding:55px 8%;text-align:center}
-.cards{display:flex;gap:20px;justify-content:center;flex-wrap:wrap}
-.card{background:#112a47;padding:25px;border-radius:12px;flex:1;min-width:220px;max-width:320px}
-footer{background:#0c2039;padding:25px;text-align:center;color:#b8c8d9}
+body{margin:0;background:#071426;color:white;font-family:Arial,sans-serif}
+header{padding:20px 7%;background:#0c2039;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:15px}
+.logo{font-size:21px;font-weight:bold;color:#35d6c4}
+nav a{color:white;text-decoration:none;margin:8px}
+.hero{text-align:center;padding:80px 20px}
+.hero h1{font-size:clamp(30px,5vw,48px)}
+span{color:#35d6c4}
+section{padding:45px 7%;text-align:center}
+p{line-height:1.7;color:#c4d2e2}
+.cards{display:flex;gap:18px;justify-content:center;flex-wrap:wrap}
+.card,.panel{background:#112a47;padding:24px;border-radius:12px;flex:1;min-width:220px;max-width:340px}
+.panel{max-width:600px;margin:20px auto;text-align:left}
+input{display:block;width:100%;padding:13px;margin:12px 0;border-radius:6px;border:1px solid #45617e;background:#0c2039;color:white}
+button,.btn{background:#35d6c4;color:#071426;border:0;padding:13px 20px;border-radius:7px;font-weight:bold;cursor:pointer;text-decoration:none}
+.secondary{background:#29425e;color:white}
+.hidden{display:none!important}
+.status{padding:12px;color:#35d6c4;overflow-wrap:anywhere}
+footer{text-align:center;padding:25px;background:#0c2039}
 </style>
 </head>
 <body>
 <header>
 <div class="logo">AI FORWARD AFRICA</div>
-<nav><a href="#about">About</a><a href="#programmes">Programmes</a><a href="#contact">Contact</a></nav>
+<nav>
+<a href="#about">About</a>
+<a href="#programmes">Programmes</a>
+<a href="#portal">Student Portal</a>
+<a href="#contact">Contact</a>
+</nav>
 </header>
 
 <div class="hero">
 <h1>Empowering Africa Through <span>Artificial Intelligence</span></h1>
-<p>Building AI knowledge, digital skills and opportunities for students and professionals across Africa.</p>
-<a class="btn" href="#programmes">Explore Our Programmes</a>
+<p>Practical, affordable AI education for students and professionals across Africa.</p>
+<a class="btn" href="#programmes">Explore Programmes</a>
 </div>
 
 <section id="about">
 <h2>About AI Forward Africa</h2>
-<p>We are committed to making Artificial Intelligence education accessible, practical and affordable across Africa.</p>
+<p>Making artificial intelligence education accessible, practical and affordable across Africa.</p>
+<p><strong>Founder:</strong> Sakimba Sironka</p>
+<p><strong>Chief Executive Officer:</strong> Novil Dan Omondi</p>
 </section>
 
 <section id="programmes">
 <h2>Our Training Programmes</h2>
-<div class="cards">
-<div class="card"><h3>AI Foundations</h3><p>Understand artificial intelligence and its applications.</p></div>
-<div class="card"><h3>Applied AI</h3><p>Develop practical skills using modern AI tools.</p></div>
-<div class="card"><h3>Advanced AI</h3><p>Explore advanced AI applications and innovation.</p></div>
+<p>Explore the available AI training programmes.</p>
+<div id="levels" class="cards">
+<p>Connecting to training database...</p>
+</div>
+</section>
+
+<section id="portal">
+<h2>Student Portal</h2>
+
+<div id="authPanel" class="panel">
+<h3>Create your student account</h3>
+<form id="registerForm">
+<input id="fullName" placeholder="Full name" required>
+<input id="registerEmail" type="email" placeholder="Email address" required>
+<input id="registerPassword" type="password" placeholder="Password (minimum 8 characters)" minlength="8" required>
+<button type="submit">Register</button>
+</form>
+
+<hr>
+
+<h3>Student Login</h3>
+<form id="loginForm">
+<input id="loginEmail" type="email" placeholder="Email address" required>
+<input id="loginPassword" type="password" placeholder="Password" required>
+<button type="submit">Login</button>
+</form>
+<div id="message" class="status"></div>
+</div>
+
+<div id="dashboard" class="panel hidden">
+<h3>Welcome to your student dashboard</h3>
+<p id="studentEmail"></p>
+<p>Your AI Forward Africa account is connected.</p>
+<p id="studentProfile"></p>
+<button onclick="refreshDashboard()">Refresh</button>
+<button class="secondary" onclick="logout()">Logout</button>
+</div>
+
+<div id="adminPanel" class="panel hidden">
+<h3>Founder / Admin Access</h3>
+<p>Administrator access verified.</p>
+<div id="adminMessage"></div>
 </div>
 </section>
 
 <section id="contact">
-<h2>Join AI Forward Africa</h2>
-<p>Be part of Africa's AI transformation.</p>
-<a class="btn" href="mailto:">Contact Us</a>
+<h2>Contact AI Forward Africa</h2>
+<p>Email: sakimbawilly888@gmail.com</p>
+<p>Email: Sironkasakimba@gmail.com</p>
+<p>Phone: 0792682410</p>
+<a class="btn" href="mailto:sakimbawilly888@gmail.com">Contact Us</a>
 </section>
 
 <footer>© 2026 AI Forward Africa. All rights reserved.</footer>
+
+<script>
+const PROJECT_URL="https://qjelpnfbcfsjjqbytpxv.supabase.co";
+const PUBLISHABLE_KEY="sb_publishable_iPvV5nP6pTs7scbp0xVmIA__R34Au_M";
+
+const client=window.supabase.createClient(
+  PROJECT_URL,
+  PUBLISHABLE_KEY
+);
+
+const $=id=>document.getElementById(id);
+
+function showMessage(text){
+  $("message").textContent=text;
+}
+
+function safe(value){
+  return String(value??"").replace(/[&<>"']/g,c=>({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  })[c]);
+}
+
+async function loadTraining(){
+  const area=$("levels");
+
+  const {data,error}=await client
+    .from("training_levels")
+    .select("*")
+    .limit(50);
+
+  if(error){
+    area.innerHTML="<p>Training database connection needs checking. Please contact the administrator.</p>";
+    console.error(error);
+    return;
+  }
+
+  if(!data || data.length===0){
+    area.innerHTML="<p>Training levels are not yet populated. Contact the administrator.</p>";
+    return;
+  }
+
+  area.innerHTML=data.map(level=>{
+    const title=level.title??level.name??level.level_name??"AI Training";
+    const description=level.description??level.details??"Practical AI training.";
+    const number=level.level_number??level.level??"";
+    const price=level.price_kes??level.price??null;
+
+    return `<div class="card">
+      <h3>${safe(number?"Level "+number:title)}</h3>
+      <h4>${safe(title)}</h4>
+      <p>${safe(description)}</p>
+      ${price!==null?`<p><strong>KES ${safe(price)}</strong></p>`:""}
+    </div>`;
+  }).join("");
+}
+
+async function register(event){
+  event.preventDefault();
+  showMessage("Creating your account. Please wait...");
+
+  const name=$("fullName").value.trim();
+  const email=$("registerEmail").value.trim();
+  const password=$("registerPassword").value;
+
+  const {data,error}=await client.auth.signUp({
+    email,
+    password,
+    options:{
+      data:{full_name:name}
+    }
+  });
+
+  if(error){
+    showMessage(error.message);
+    return;
+  }
+
+  if(data.session){
+    showMessage("Registration successful.");
+    await displayDashboard(data.user);
+  }else{
+    showMessage("Account created. Check your email to confirm registration, then log in.");
+  }
+}
+
+async function login(event){
+  event.preventDefault();
+  showMessage("Signing in...");
+
+  const {data,error}=await client.auth.signInWithPassword({
+    email:$("loginEmail").value.trim(),
+    password:$("loginPassword").value
+  });
+
+  if(error){
+    showMessage(error.message);
+    return;
+  }
+
+  showMessage("Login successful.");
+  await displayDashboard(data.user);
+}
+
+async function displayDashboard(user){
+  $("authPanel").classList.add("hidden");
+  $("dashboard").classList.remove("hidden");
+  $("studentEmail").textContent="Email: "+user.email;
+
+  const {data,error}=await client
+    .from("students")
+    .select("*")
+    .eq("id",user.id)
+    .maybeSingle();
+
+  $("studentProfile").textContent=error
+    ?"Your account is active. Profile details are being checked."
+    :"Student profile: "+(data?.full_name??user.user_metadata?.full_name??"Registered student");
+
+  await checkAdmin();
+}
+
+async function checkAdmin(){
+  const {data,error}=await client.rpc("is_founder_or_admin");
+
+  if(!error && data===true){
+    $("adminPanel").classList.remove("hidden");
+    $("adminMessage").textContent="Your founder/admin permissions are active.";
+  }
+}
+
+async function refreshDashboard(){
+  const {data}=await client.auth.getUser();
+  if(data.user) await displayDashboard(data.user);
+}
+
+async function logout(){
+  const {error}=await client.auth.signOut();
+
+  if(error){
+    alert(error.message);
+    return;
+  }
+
+  $("dashboard").classList.add("hidden");
+  $("adminPanel").classList.add("hidden");
+  $("authPanel").classList.remove("hidden");
+  showMessage("You have logged out.");
+}
+
+$("registerForm").addEventListener("submit",register);
+$("loginForm").addEventListener("submit",login);
+
+async function start(){
+  await loadTraining();
+
+  const {data,error}=await client.auth.getSession();
+
+  if(error){
+    showMessage(error.message);
+    return;
+  }
+
+  if(data.session){
+    await displayDashboard(data.session.user);
+  }
+}
+
+start();
+</script>
 </body>
 </html>
